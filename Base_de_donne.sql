@@ -1,12 +1,12 @@
 -- Création de la base de donnée
-CREATE DATABASE task_management;
+CREATE DATABASE IF NOT EXISTS task_management;
 USE task_management;
 
 -- Creation de la table status
 CREATE TABLE Status (
     status_id INT AUTO_INCREMENT PRIMARY KEY,
     status_name VARCHAR(50) NOT NULL UNIQUE -- Limites de caracteres
-) ENGINE=InnoDB;
+);
 
 -- Creation de la table User
 CREATE TABLE Users (
@@ -16,7 +16,7 @@ CREATE TABLE Users (
     password VARCHAR(255) NOT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
-) ENGINE=InnoDB;
+);
 
 -- Creation de la table projet
 CREATE TABLE Projects (
@@ -25,7 +25,7 @@ CREATE TABLE Projects (
     description TEXT,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
-) ENGINE=InnoDB;
+);
 
 -- Creation de la table tache
 CREATE TABLE Tasks (
@@ -40,7 +40,7 @@ CREATE TABLE Tasks (
     project_id INT,
     FOREIGN KEY (status_id) REFERENCES Status(status_id),
     FOREIGN KEY (project_id) REFERENCES Projects(project_id)
-) ENGINE=InnoDB;
+);
 
 -- Creation de la table UserTask
 CREATE TABLE UserTasks (
@@ -51,7 +51,7 @@ CREATE TABLE UserTasks (
     FOREIGN KEY (user_id) REFERENCES Users(user_id) ON DELETE CASCADE,
     FOREIGN KEY (task_id) REFERENCES Tasks(task_id) ON DELETE CASCADE,
     UNIQUE KEY unique_assignment (user_id, task_id)
-) ENGINE=InnoDB; -- On choisis d'utilisé InnoDB comme moteur de stockage
+);
 
 INSERT INTO Status (status_name) 
 VALUES ('À faire'), ('En cours'), ('Terminé');
