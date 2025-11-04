@@ -42,6 +42,7 @@ CREATE TABLE Tasks (
     FOREIGN KEY (project_id) REFERENCES Projects(project_id)
 ) ENGINE=InnoDB;
 
+-- Creation de la table UserTask
 CREATE TABLE UserTasks (
     user_task_id INT AUTO_INCREMENT PRIMARY KEY,
     user_id INT NOT NULL,
@@ -50,7 +51,7 @@ CREATE TABLE UserTasks (
     FOREIGN KEY (user_id) REFERENCES Users(user_id) ON DELETE CASCADE,
     FOREIGN KEY (task_id) REFERENCES Tasks(task_id) ON DELETE CASCADE,
     UNIQUE KEY unique_assignment (user_id, task_id)
-) ENGINE=InnoDB;
+) ENGINE=InnoDB; -- On choisis d'utilisé InnoDB comme moteur de stockage
 
 INSERT INTO Status (status_name) 
 VALUES ('À faire'), ('En cours'), ('Terminé');
