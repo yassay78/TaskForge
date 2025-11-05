@@ -1,26 +1,37 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { Task } from './entities/task.entity';
 import { CreateTaskDto } from './dto/create-task.dto';
 import { UpdateTaskDto } from './dto/update-task.dto';
 
 @Injectable()
 export class TasksService {
-  create(createTaskDto: CreateTaskDto) {
-    return 'This action adds a new task';
+  constructor(
+    @InjectRepository(Task)
+    private tasksRepository: Repository<Task>,
+  ) {}
+
+  async create(createTaskDto: CreateTaskDto): Promise<Task> {
+    const newTask = this.tasksRepository.create(createTaskDto);
+    return this.tasksRepository.save(newTask);
   }
 
-  findAll() {
-    return `This action returns all tasks`;
+  async findAll(): Promise<Task[]> {
+    return this.tasksRepository.find({
+      relations: ['status', 'project'],
+    });
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} task`;
-  }
+  async update(id: number, updateTaskDto: UpdateTaskDto): Promise<Task> {
+    const task = await this.tasksRepository.findOneBy({ task_id: id });
 
-  update(id: number, updateTaskDto: UpdateTaskDto) {
-    return `This action updates a #${id} task`;
-  }
+    if (!task) {
+      throw new NotFoundException(`Tâche avec l'ID ${id} non trouvée`);
+    }
 
-  remove(id: number) {
-    return `This action removes a #${id} task`;
+    Object.assign(task, updateTaskDto);
+
+    return this.tasksRepository.save(task);
   }
 }

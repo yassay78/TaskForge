@@ -9,10 +9,13 @@ import { AuthModule } from './auth/auth.module';
 import { TasksModule } from './tasks/tasks.module';
 import { StatusModule } from './status/status.module';
 import { ProjectsModule } from './projects/projects.module';
+import { UserTasksModule } from './user-tasks/user-tasks.module';
 
 import { User } from './users/entities/user.entity';
 import { Status } from './status/entities/status.entity';
 import { Project } from './projects/entities/project.entity';
+import { Task } from './tasks/entities/task.entity';
+import { UserTask } from './user-tasks/entities/user-task.entity';
 
 @Module({
   imports: [
@@ -32,16 +35,18 @@ import { Project } from './projects/entities/project.entity';
         password: configService.get<string>('DB_PASSWORD'),
         database: configService.get<string>('DB_DATABASE'),
         
-        entities: [User, Status, Project], 
+        entities: [User, Status, Project, Task, UserTask], 
         
         synchronize: true,
       }),
     }),
+    
     UsersModule,
     AuthModule,
     TasksModule,
     StatusModule,
     ProjectsModule,
+    UserTasksModule,
   ],
   controllers: [AppController],
   providers: [AppService],

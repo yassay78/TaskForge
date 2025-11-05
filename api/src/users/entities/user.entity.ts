@@ -1,18 +1,20 @@
 import { 
   Entity, 
-  PrimaryGeneratedColumn,  // importation
+  PrimaryGeneratedColumn, 
   Column, 
   CreateDateColumn, 
   UpdateDateColumn,
-  Unique
+  Unique,
+  OneToMany
 } from 'typeorm';
+import { UserTask } from '../../user-tasks/entities/user-task.entity';
 
-@Entity({ name: 'Users' }) // Fait le lien avec la table sql
-@Unique(['username'])      // Correspond a la contrainte UNIQUE
-@Unique(['email'])         // Pareil que au dessus
+@Entity({ name: 'Users' })
+@Unique(['username'])
+@Unique(['email'])
 export class User {
 
-  @PrimaryGeneratedColumn({ name: 'user_id' }) // auto-increment
+  @PrimaryGeneratedColumn({ name: 'user_id' })
   user_id: number;
 
   @Column({ length: 100 })
@@ -21,12 +23,15 @@ export class User {
   @Column({ length: 255 })
   email: string;
 
-  @Column({ name: 'password', length: 255 }) // Correspond à la colonne password
-  password_hash?: string; // hash le mot de passe
+  @Column({ name: 'password', length: 255 })
+  password_hash?: string;
 
-  @CreateDateColumn({ name: 'created_at' }) // Géré automatiquement
+  @CreateDateColumn({ name: 'created_at' })
   created_at: Date;
 
-  @UpdateDateColumn({ name: 'updated_at' }) // Pareil
+  @UpdateDateColumn({ name: 'updated_at' })
   updated_at: Date;
+
+  @OneToMany(() => UserTask, (userTask) => userTask.user)
+  user_tasks: UserTask[];
 }
