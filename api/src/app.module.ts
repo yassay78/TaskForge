@@ -3,9 +3,16 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
+
 import { UsersModule } from './users/users.module';
-import { User } from './users/entities/user.entity';
 import { AuthModule } from './auth/auth.module';
+import { TasksModule } from './tasks/tasks.module';
+import { StatusModule } from './status/status.module';
+import { ProjectsModule } from './projects/projects.module';
+
+import { User } from './users/entities/user.entity';
+import { Status } from './status/entities/status.entity';
+import { Project } from './projects/entities/project.entity';
 
 @Module({
   imports: [
@@ -13,6 +20,7 @@ import { AuthModule } from './auth/auth.module';
       isGlobal: true,
       envFilePath: '.env',
     }),
+    
     TypeOrmModule.forRootAsync({
       imports: [ConfigModule],
       inject: [ConfigService],
@@ -24,12 +32,16 @@ import { AuthModule } from './auth/auth.module';
         password: configService.get<string>('DB_PASSWORD'),
         database: configService.get<string>('DB_DATABASE'),
         
-        entities: [User],
+        entities: [User, Status, Project], 
+        
         synchronize: true,
       }),
     }),
     UsersModule,
     AuthModule,
+    TasksModule,
+    StatusModule,
+    ProjectsModule,
   ],
   controllers: [AppController],
   providers: [AppService],
