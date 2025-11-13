@@ -155,9 +155,6 @@ Ce projet a été réalisé en s'appuyant sur les ressources suivantes :
 
 ---
 
-## Auteur
-
-Projet réalisé dans le cadre de la formation ETNA.
 
 ### Utilisation de l'IA en tant que co-pilote
 
@@ -167,3 +164,7 @@ Projet réalisé dans le cadre de la formation ETNA.
 - Explication de concepts
 - Débugage
 - Comprehension de la consigne
+
+## Auteur
+
+Projet réalisé dans le cadre de la formation ETNA.
