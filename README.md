@@ -35,7 +35,7 @@ Ce script crée la base de données task_management ainsi que les tables nécess
 ### Installation
 
 Naviguez vers le répertoire de l'API et installez les dépendances :
-yy
+
 cd api
 npm install
 
