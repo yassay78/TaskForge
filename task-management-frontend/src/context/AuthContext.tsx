@@ -8,6 +8,13 @@ interface User {
   userId: number;
 }
 
+interface DecodedToken {
+  sub: number;
+  username: string;
+  iat: number;
+  exp: number;
+}
+
 interface AuthContextType {
   user: User | null;
   token: string | null;
@@ -18,6 +25,17 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
+const isTokenExpired = (token: string): boolean => {
+  try {
+    const decodedToken = jwtDecode<DecodedToken>(token);
+    const currentTime = Date.now() / 1000;
+    return decodedToken.exp < currentTime;
+  } catch (error) {
+    return true;
+  }
+};
+
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [token, setToken] = useState<string | null>(null);
@@ -26,22 +44,30 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const storedToken = localStorage.getItem('taskforge_token');
-    if (storedToken) {
+    
+    if (storedToken && !isTokenExpired(storedToken)) {
       try {
-        const decodedToken = jwtDecode<{ sub: number; username: string }>(storedToken);
+        const decodedToken = jwtDecode<DecodedToken>(storedToken);
         setUser({ userId: decodedToken.sub, username: decodedToken.username });
         setToken(storedToken);
         api.defaults.headers.common['Authorization'] = `Bearer ${storedToken}`;
       } catch (error) {
         localStorage.removeItem('taskforge_token');
       }
+    } else if (storedToken) {
+      localStorage.removeItem('taskforge_token');
     }
+    
     setIsLoading(false);
   }, []);
 
   const login = (token: string) => {
     try {
-      const decodedToken = jwtDecode<{ sub: number; username: string }>(token);
+      if (isTokenExpired(token)) {
+        throw new Error("Token fourni est déjà expiré");
+      }
+
+      const decodedToken = jwtDecode<DecodedToken>(token);
       setUser({ userId: decodedToken.sub, username: decodedToken.username });
       setToken(token);
       localStorage.setItem('taskforge_token', token);
@@ -49,21 +75,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       router.push('/dashboard');
     } catch (error) {
        console.error("Token invalide lors du login", error);
+       logout();
     }
   };
 
-  // Fonction de deconnexion
   const logout = () => {
     setUser(null);
     setToken(null);
     localStorage.removeItem('taskforge_token');
     delete api.defaults.headers.common['Authorization'];
-    router.push('/'); // Redirige vers la page de connexion
+    router.push('/');
   };
 
   const value = { user, token, login, logout, isLoading };
 
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+  return (
+    <AuthContext.Provider value={value}>
+      {!isLoading && children}
+    </AuthContext.Provider>
+  );
 }
 
 export function useAuth() {

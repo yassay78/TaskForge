@@ -13,7 +13,7 @@ export default function LoginPage() {
     setError('');
 
     try {
-      // Appel a l'api nestjs
+      // appel a l'api nestjs
       const response = await api.post('/auth/login', {
         username: username,
         password: password,

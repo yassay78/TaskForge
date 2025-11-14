@@ -1,4 +1,36 @@
-### TEST RESQUEST 
-### "Unauthorized" = JWT fait bien son boulot
+### 1. Connexion (Pour le token)
+# @name loginRequest
+POST http://localhost:3000/auth/login
+Content-Type: application/json
 
-GET http://localhost:3000/
+{
+  "username": "yassay78",
+  "password": "aaa"
+}
+
+###
+@token = {{loginRequest.response.body.access_token}}
+
+### 2. Créer une nouvelle tâche
+POST http://localhost:3000/tasks
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "title": "Finir la Partie 3",
+  "description": "dfbd",
+  "priority": "Élevée",
+  "status_id": 1
+}
+
+### 4
+#
+### 3. Assigner la tâche
+POST http://localhost:3000/user-tasks
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "user_id": 3,
+  "task_id": 6 
+}
