@@ -25,7 +25,7 @@ export default function LoginPage() {
       // On le stock dans le localsorage
       localStorage.setItem('taskforge_token', token);
 
-      console.log("Connexion réussie, token:", token);
+      console.log("Connexion réussie ! token:", token);
       
       // Redirection vers dashboard
       router.push('/dashboard');
