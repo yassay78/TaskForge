@@ -1,4 +1,4 @@
-### 1. Connexion (Pour le token)
+### 1
 # @name loginRequest
 POST http://localhost:3000/auth/login
 Content-Type: application/json
@@ -8,10 +8,10 @@ Content-Type: application/json
   "password": "aaa"
 }
 
-###
+### 2
 @token = {{loginRequest.response.body.access_token}}
 
-### 2. Créer une nouvelle tâche
+### 3
 POST http://localhost:3000/tasks
 Authorization: Bearer {{token}}
 Content-Type: application/json
@@ -24,8 +24,6 @@ Content-Type: application/json
 }
 
 ### 4
-#
-### 3. Assigner la tâche
 POST http://localhost:3000/user-tasks
 Authorization: Bearer {{token}}
 Content-Type: application/json
