@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { TaskPriority } from '@/types';
+import styles from './TaskModal.module.css';
 
-// props = ce que le composant a besoin de savoir
 interface TaskModalProps {
-  onClose: () => void; // Pour fermer le modal
-  onSave: (taskData: NewTaskData) => void; // Pour sauvegarder
+  onClose: () => void; // Fonction pour fermer le modal
+  onSave: (taskData: NewTaskData) => void; // Fonction pour sauvegarder
 }
 
 // Les données que le formulaire va renvoyer
@@ -21,47 +21,47 @@ export default function TaskModal({ onClose, onSave }: TaskModalProps) {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    // Appelle la fonction onSave
+    // Appelle onsave du dashboard
     onSave({ title, description, priority });
   };
 
   return (
-    // Le fond
-    <div className="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50">
+    // Le fond noir
+    <div className={styles.overlay} onClick={onClose}>
       
       {/* Le conteneur du Modal */}
-      <div className="bg-gray-800 p-6 rounded-lg shadow-xl w-full max-w-lg">
-        <h2 className="text-2xl font-bold mb-4 text-white">Créer une nouvelle tâche</h2>
+      <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
+        <h2 className={styles.modalTitle}>Créer une nouvelle tâche</h2>
         
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className={styles.form}>
           {/* Titre */}
           <div>
-            <label className="block text-sm font-medium text-gray-300">Titre</label>
+            <label className={styles.label}>Titre</label>
             <input
               type="text"
               required
-              className="w-full px-3 py-2 mt-1 text-gray-900 rounded-md"
+              className={styles.input}
               value={title}
               onChange={(e) => setTitle(e.target.value)}
             />
           </div>
 
-          {/* Description */}
+          {/* description */}
           <div>
-            <label className="block text-sm font-medium text-gray-300">Description</label>
+            <label className={styles.label}>Description</label>
             <textarea
-              className="w-full px-3 py-2 mt-1 text-gray-900 rounded-md"
+              className={styles.textarea}
               rows={3}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
             />
           </div>
 
-          {/* Les priorité */}
+          {/* Priorité */}
           <div>
-            <label className="block text-sm font-medium text-gray-300">Priorité</label>
+            <label className={styles.label}>Priorité</label>
             <select
-              className="w-full px-3 py-2 mt-1 text-gray-900 rounded-md"
+              className={styles.select}
               value={priority}
               onChange={(e) => setPriority(e.target.value as TaskPriority)}
             >
@@ -71,18 +71,18 @@ export default function TaskModal({ onClose, onSave }: TaskModalProps) {
             </select>
           </div>
 
-          {/* Boutons Annuler / Sauvegarder */}
-          <div className="flex justify-end space-x-4 pt-4">
+          {/* Bouton annuler/sauvegarder */}
+          <div className={styles.buttonsContainer}>
             <button
               type="button"
-              onClick={onClose} // Bouton pour close
-              className="px-4 py-2 bg-gray-600 hover:bg-gray-700 rounded-md"
+              onClick={onClose}
+              className={`${styles.button} ${styles.cancelButton}`}
             >
               Annuler
             </button>
             <button
               type="submit"
-              className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 rounded-md"
+              className={`${styles.button} ${styles.saveButton}`}
             >
               Sauvegarder
             </button>

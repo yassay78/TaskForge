@@ -2,10 +2,10 @@ import { useAuth } from '@/context/AuthContext';
 import withAuth from '@/components/withAuth';
 import { useEffect, useState, useCallback } from 'react';
 import api from '@/utils/api';
-import { Task, TaskPriority, Status } from '@/types'; // Assure-toi d'exporter Status de '@/types'
+import { Task, TaskPriority, Status } from '@/types';
 import TaskModal, { NewTaskData } from '@/components/TaskModal';
+import styles from './dashboard.module.css';
 
-// IDs de statut (on suppose 1: À faire, 2: En cours, 3: Terminé)
 const STATUS_TODO = 1;
 const STATUS_IN_PROGRESS = 2;
 const STATUS_DONE = 3;
@@ -16,7 +16,7 @@ function DashboardPage() {
   const [error, setError] = useState('');
   const [isModalOpen, setIsModalOpen] = useState(false);
 
-  // Fonction pour charger les tâches
+  // fonction pour charger les taches
   const fetchTasks = useCallback(async () => {
     if (!user) return; 
     try {
@@ -30,18 +30,18 @@ function DashboardPage() {
     }
   }, [user]);
 
-  // au chargement de la page charge les taches
+  // Si on charge la page cela charge les taches
   useEffect(() => {
     fetchTasks();
   }, [fetchTasks]);
 
-  // Fonction de création de tâche
+  // fonction de création de tache
   const handleCreateTask = async (taskData: NewTaskData) => {
     if (!user) return;
     try {
       const taskResponse = await api.post('/tasks', {
         ...taskData,
-        status_id: STATUS_TODO, // Toujours "À faire" au début
+        status_id: STATUS_TODO,
       });
       const newTask = taskResponse.data;
 
@@ -58,108 +58,92 @@ function DashboardPage() {
     }
   };
 
-  // NOUVELLE FONCTION : Mise à jour du statut
+  // Maj du statut
   const handleUpdateStatus = async (taskToUpdate: Task) => {
     let newStatusId: number;
-
-    // Détermine le nouveau statut
-    if (taskToUpdate.status_id === STATUS_TODO) {
-      newStatusId = STATUS_IN_PROGRESS;
-    } else if (taskToUpdate.status_id === STATUS_IN_PROGRESS) {
-      newStatusId = STATUS_DONE;
-    } else {
-      return; // Si c'est "Terminé", on ne fait rien
-    }
+    if (taskToUpdate.status_id === STATUS_TODO) newStatusId = STATUS_IN_PROGRESS;
+    else if (taskToUpdate.status_id === STATUS_IN_PROGRESS) newStatusId = STATUS_DONE;
+    else return;
 
     try {
-      // 1. Appelle l'API PATCH
       await api.patch(`/tasks/${taskToUpdate.task_id}`, {
         status_id: newStatusId,
       });
-
-      // 2. Rafraîchit la liste des tâches
       fetchTasks();
     } catch (err) {
-      console.error("Erreur lors de la mise à jour du statut:", err);
       setError('Erreur lors de la mise à jour du statut.');
     }
   };
 
-  // NOUVEAU : On filtre les tâches en 3 listes
+  // Sépare les taches en 3 listes
   const todoTasks = tasks.filter(t => t.status_id === STATUS_TODO);
   const inProgressTasks = tasks.filter(t => t.status_id === STATUS_IN_PROGRESS);
   const doneTasks = tasks.filter(t => t.status_id === STATUS_DONE);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 to-blue-950 text-white">
-      {/* Barre de navigation */}
-      <nav className="bg-gray-800 shadow-md">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between h-16">
-            <div className="flex items-center">
-              <span className="font-bold text-xl">TaskForge</span>
-            </div>
-            <div className="flex items-center">
-              <span className="mr-4">
-                Bonjour, {user?.username}
-              </span>
-              <button
-                onClick={logout}
-                className="px-3 py-2 bg-indigo-600 rounded-md text-sm font-medium hover:bg-indigo-700"
-              >
-                Déconnexion
-              </button>
-            </div>
-          </div>
+    <div className={styles.page}>
+      {/* Nav bar */}
+      <nav className={styles.navbar}>
+        <div className={styles.navBrand}>TaskForge</div>
+        <div className={styles.navUser}>
+          <span>
+            Bonjour, {user?.username}
+          </span>
+          <button
+            onClick={logout}
+            className={styles.logoutButton}
+          >
+            Déconnexion
+          </button>
         </div>
       </nav>
 
       {/* contenu de la page */}
-      <main className="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
+      <main className={styles.main}>
         
-        {/* En-tête avec le bouton "Nouvelle Tâche" */}
-        <div className="flex justify-between items-center mb-6">
-          <h1 className="text-3xl font-bold">Vos Tâches</h1>
+        {/* En-tête */}
+        <div className={styles.header}>
+          <h1 className={styles.title}>Vos Tâches</h1>
           <button
             onClick={() => setIsModalOpen(true)}
-            className="px-4 py-2 bg-green-600 hover:bg-green-700 rounded-md font-medium"
+            className={styles.createButton}
           >
             + Nouvelle Tâche
           </button>
         </div>
         
-        {error && <p className="text-red-400 mb-4">{error}</p>}
+        {error && <p className={styles.error}>{error}</p>}
 
-        {/* NOUVEAU : Affichage en colonnes */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {/* Affichage en colonnes */}
+        <div className={styles.columnsContainer}>
           
-          {/* Colonne À FAIRE */}
-          <div className="bg-gray-800 p-4 rounded-lg shadow-lg">
-            <h2 className="text-xl font-semibold mb-4 text-center text-indigo-400">À Faire</h2>
-            <div className="space-y-4">
-              {todoTasks.length === 0 && <p className="text-gray-500 text-center text-sm">Aucune tâche</p>}
+          {/* Colonne a faire */}
+          <div className={styles.column}>
+            <h2 className={`${styles.columnTitle} ${styles.todoTitle}`}>À Faire</h2>
+            <div className={styles.tasksContainer}>
+              {todoTasks.length === 0 && <p className={styles.emptyTasks}>Aucune tâche</p>}
               {todoTasks.map((task) => (
                 <TaskCard key={task.task_id} task={task} onUpdateStatus={handleUpdateStatus} />
               ))}
             </div>
           </div>
 
-          {/* Colonne EN COURS */}
-          <div className="bg-gray-800 p-4 rounded-lg shadow-lg">
-            <h2 className="text-xl font-semibold mb-4 text-center text-yellow-400">En Cours</h2>
-            <div className="space-y-4">
-              {inProgressTasks.length === 0 && <p className="text-gray-500 text-center text-sm">Aucune tâche</p>}
+          {/* Colonne en cours */}
+          <div className={styles.column}>
+            <h2 className={`${styles.columnTitle} ${styles.inProgressTitle}`}>En Cours</h2>
+            <div className={styles.tasksContainer}>
+              {inProgressTasks.length === 0 && <p className={styles.emptyTasks}>Aucune tâche</p>}
               {inProgressTasks.map((task) => (
                 <TaskCard key={task.task_id} task={task} onUpdateStatus={handleUpdateStatus} />
               ))}
             </div>
           </div>
 
-          {/* Colonne TERMINÉ */}
-          <div className="bg-gray-800 p-4 rounded-lg shadow-lg">
-            <h2 className="text-xl font-semibold mb-4 text-center text-green-400">Terminé</h2>
-            <div className="space-y-4">
-              {doneTasks.length === 0 && <p className="text-gray-500 text-center text-sm">Aucune tâche</p>}
+          {/* Colonne terminé */}
+          <div className={styles.column}>
+            <h2 className={`${styles.columnTitle} ${styles.doneTitle}`}>Terminé</h2>
+            <div className={styles.tasksContainer}>
+              {doneTasks.length === 0 && <p className={styles.emptyTasks}>Aucune tâche</p>}
               {doneTasks.map((task) => (
                 <TaskCard key={task.task_id} task={task} onUpdateStatus={handleUpdateStatus} />
               ))}
@@ -169,7 +153,7 @@ function DashboardPage() {
         </div>
       </main>
 
-      {/* Affiche le Modal si isModalOpen est true */}
+      {/* Affiche le modal si ismodalopen est true */}
       {isModalOpen && (
         <TaskModal 
           onClose={() => setIsModalOpen(false)} 
@@ -180,34 +164,33 @@ function DashboardPage() {
   );
 }
 
-// NOUVEAU : Composant pour la carte de tâche
-// (On le met dans le même fichier pour simplifier)
+// Composant pour la carte de tache
 interface TaskCardProps {
   task: Task;
   onUpdateStatus: (task: Task) => void;
 }
 
 function TaskCard({ task, onUpdateStatus }: TaskCardProps) {
+  // détermine la classe de priorité
+  const priorityClass = 
+    task.priority === 'Élevée' ? styles.priorityHigh :
+    task.priority === 'Moyenne' ? styles.priorityMedium :
+    styles.priorityLow;
+
   return (
-    <div className="bg-gray-700 p-4 rounded-lg shadow-md space-y-3">
-      <h3 className="text-lg font-semibold text-white">{task.title}</h3>
-      <p className="text-gray-300 text-sm">{task.description}</p>
+    <div className={styles.taskCard}>
+      <h3 className={styles.taskTitle}>{task.title}</h3>
+      <p className={styles.taskDescription}>{task.description}</p>
       
-      <div className="flex justify-between items-center pt-2">
-        <span 
-          className={`px-3 py-1 text-xs rounded-full ${
-            task.priority === 'Élevée' ? 'bg-red-600' :
-            task.priority === 'Moyenne' ? 'bg-yellow-600' : 'bg-green-600'
-          }`}
-        >
+      <div className={styles.taskFooter}>
+        <span className={`${styles.priorityBadge} ${priorityClass}`}>
           {task.priority}
         </span>
         
-        {/* NOUVEAU : Bouton pour mettre à jour (sauf si "Terminé") */}
         {task.status_id !== STATUS_DONE && (
           <button 
             onClick={() => onUpdateStatus(task)}
-            className="px-2 py-1 bg-indigo-600 hover:bg-indigo-700 rounded-md text-xs"
+            className={styles.promoteButton}
           >
             Promouvoir
           </button>
@@ -217,5 +200,5 @@ function TaskCard({ task, onUpdateStatus }: TaskCardProps) {
   );
 }
 
-// envelopper la page avec le HOC
+// envelopper la page avec le hoc
 export default withAuth(DashboardPage);
