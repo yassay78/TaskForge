@@ -1,34 +1,51 @@
-### 1
+### 1. Inscription (POUR CRÉER UN NOUVEL UTILISATEUR)
+# C'est CETTE requête qu'il faut lancer pour créer ton "compte-test"
+POST http://localhost:3000/users
+Content-Type: application/json
+
+{
+  "username": "78",
+  "email": "zzz@test.com",
+  "password": "aaa"
+}
+
+### 2. Connexion (POUR OBTENIR LE TOKEN)
 # @name loginRequest
+# Une fois l'utilisateur créé, tu te connectes avec LUI
 POST http://localhost:3000/auth/login
 Content-Type: application/json
 
 {
-  "username": "yassay78",
+  "username": "78",
   "password": "aaa"
 }
 
-### 2
+###
 @token = {{loginRequest.response.body.access_token}}
 
-### 3
+### 3. Créer une nouvelle tâche
+# (Va utiliser le token de l'utilisateur "mon-nouveau-user")
 POST http://localhost:3000/tasks
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
-  "title": "Finir la Partie 3",
-  "description": "dfbd",
-  "priority": "Élevée",
+  "title": "Ma première tâche",
+  "description": "Tester le frontend",
+  "priority": "Moyenne",
   "status_id": 1
 }
 
-### 4
+### 4. Assigner la tâche
+# ATTENTION: Tu dois connaître le "user_id" de ton nouvel utilisateur.
+# Va voir dans ta base de données (table Users) pour trouver l'ID
+# de "mon-nouveau-user" (ce sera peut-être 4 ou 5).
+# Change aussi le "task_id" (ce sera 1 si c'est la première).
 POST http://localhost:3000/user-tasks
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
-  "user_id": 3,
-  "task_id": 6 
+  "user_id": 1, 
+  "task_id": 12 
 }
